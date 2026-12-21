@@ -1,4 +1,4 @@
-## TP19 â€” Character Manager Sprint #8 (v0.8: Event Handling)
+## TP19 Ã¢â‚¬â€ Character Manager Sprint #8 (v0.8: Event Handling)
 
 > **Catatan Repository:** Fondasi **Character Manager v0.7** berasal dari repositori UTS kelompok (`character-manager-fx-kelompok-8`). Tugas individu **TP19 (Sprint #8)** dikerjakan pada repositori baru terpisah **`CharacterManagerFX-TP19`** (branch **`main`**) agar riwayat `v0.7` pada repositori sebelumnya tetap utuh.
 
@@ -12,7 +12,7 @@
 | :---: | :---: |
 | [Screnshoot/tp19-3-selected.png] | [Screnshoot/tp19-4-filter.png] |
 
-### Fitur Buatan Sendiri (Mini-Challenge #3) â€” Pesan Daftar Kosong & Tooltip Kartu
+### Fitur Buatan Sendiri (Mini-Challenge #3) Ã¢â‚¬â€ Pesan Daftar Kosong & Tooltip Kartu
 
 1. **Pesan Daftar Kosong:** Ketika hasil daftar yang ditampilkan kosong (baik belum ada data maupun filter role belum memiliki karakter, misalnya `HEALER`), `refreshList()` menampilkan label `"Belum ada karakter"` di dalam `cardsBox`.
    - **Event/Mekanisme:** Tidak membuat event baru; pembaruan dipicu dari alur event yang sudah ada (`handleFilter()`, `handleSave()`, `handleDelete()`, serta pemanggilan awal `setManager()`) melalui `refreshList()`.
@@ -70,11 +70,11 @@ Package `model` (`Character.java`, `CharacterType.java`, `CharacterManager.java`
 | 4 | Nama berisi angka/simbol (mis. `"Arjuna1"`) | `"Nama hanya huruf dan spasi"` | Lulus |
 | 5 | Nama duplikat beda huruf kapital (mis. `"arjuna"`) | `"Nama sudah dipakai"` | Lulus |
 | 6 | Level diisi bukan angka (mis. `"abc"`) | `"Level harus berupa angka"` | Lulus |
-| 7 | Level di luar rentang 1â€“99 (mis. `0` atau `100`) | Ditolak Model (`IllegalArgumentException`) | Lulus |
+| 7 | Level di luar rentang 1Ã¢â‚¬â€œ99 (mis. `0` atau `100`) | Ditolak Model (`IllegalArgumentException`) | Lulus |
 | 8 | Role `MAGE` dengan level > 60 (mis. `65`) | Ditolak Model (`IllegalArgumentException`) | Lulus |
 | 9 | Tambah karakter ke-16 (batas maks. 15) | `"Daftar penuh (maksimal 15 karakter)"` | Lulus |
 | 10 | Input valid (mis. `Arjuna`, `WARRIOR`, `5`) | `"Tersimpan: Arjuna"`, kartu tampil, rata-rata level diperbarui | Lulus |
 
 ### Analisis Event Handling (Bagian D)
 
-- [Dokumen Analisis Event Handling â€” Google Docs](https://docs.google.com/document/d/1BhlYOZ-7DHG2QF_BQQjm14vNWD3XVEqrITFPwu0Pau8/edit?usp=sharing)
+- [Dokumen Analisis Event Handling Ã¢â‚¬â€ Google Docs](https://docs.google.com/document/d/1BhlYOZ-7DHG2QF_BQQjm14vNWD3XVEqrITFPwu0Pau8/edit?usp=sharing)

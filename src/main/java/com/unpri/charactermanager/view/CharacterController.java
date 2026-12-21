@@ -3,24 +3,32 @@ package com.unpri.charactermanager.view;
 import com.unpri.charactermanager.model.Character;
 import com.unpri.charactermanager.model.CharacterManager;
 import com.unpri.charactermanager.model.CharacterType;
+
 import javafx.fxml.FXML;
-import javafx.scene.control.CheckBox;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Control;
 import javafx.scene.control.Label;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.VBox;
 
 public class CharacterController {
 
+    private static final String ALL_ROLES = "SEMUA";
+
     @FXML private Label countLabel;
+    @FXML private ComboBox<String> filterCombo;
     @FXML private TextField nameField;
+    @FXML private Label nameCounter;
     @FXML private ComboBox<CharacterType> typeCombo;
     @FXML private Spinner<Integer> levelSpinner;
     @FXML private Label messageLabel;
-    @FXML private CheckBox mageOnlyCheck;
+    @FXML private Button saveButton;
+    @FXML private Button deleteButton;
     @FXML private VBox cardsBox;
     @FXML private Label statusLabel;
     @FXML private Label avgLevelLabel;
@@ -33,6 +41,26 @@ public class CharacterController {
         typeCombo.getSelectionModel().selectFirst();
         levelSpinner.setValueFactory(
                 new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 99, 1));
+
+        filterCombo.getItems().add(ALL_ROLES);
+        for (CharacterType type : CharacterType.values()) {
+            filterCombo.getItems().add(type.name());
+        }
+        filterCombo.getSelectionModel().selectFirst();
+
+        saveButton.setDisable(true);
+        deleteButton.setDisable(true);
+
+        nameField.textProperty().addListener(
+                (observable, oldText, newText) -> onNameChanged(newText));
+
+        clearMessage();
+    }
+
+    private void onNameChanged(String newText) {
+        String text = newText == null ? "" : newText;
+        nameCounter.setText(text.length() + "/20");
+        saveButton.setDisable(text.trim().isEmpty());
         clearMessage();
     }
 
@@ -70,7 +98,7 @@ public class CharacterController {
             return;
         }
 
-        resetFormInputs();
+        resetForm();
         showSuccess("Tersimpan: " + name);
         nameField.requestFocus();
         refreshList();
@@ -78,20 +106,36 @@ public class CharacterController {
 
     @FXML
     private void handleReset() {
-        resetFormInputs();
-        clearMessage();
+        resetForm();
         nameField.requestFocus();
     }
 
     @FXML
+    private void handleNameKey(KeyEvent event) {
+        if (event.getCode() == KeyCode.ESCAPE) {
+            resetForm();
+            event.consume();
+        }
+    }
+
+    @FXML
     private void handleFilter() {
+        if (manager == null) {
+            return;
+        }
         refreshList();
     }
 
-    private void resetFormInputs() {
+    @FXML
+    private void handleDelete() {
+        // Akan dilengkapi pada Commit #6 (Mini-Challenge)
+    }
+
+    private void resetForm() {
         nameField.clear();
         typeCombo.getSelectionModel().selectFirst();
         levelSpinner.getValueFactory().setValue(1);
+        clearMessage();
     }
 
     private String validateName(String name) {
@@ -107,12 +151,7 @@ public class CharacterController {
         if (manager == null) return;
 
         cardsBox.getChildren().clear();
-        boolean filterMage = mageOnlyCheck != null && mageOnlyCheck.isSelected();
-
         for (Character c : manager.getAllCharacters()) {
-            if (filterMage && c.getType() != CharacterType.MAGE) {
-                continue;
-            }
             cardsBox.getChildren().add(createCard(c));
         }
 

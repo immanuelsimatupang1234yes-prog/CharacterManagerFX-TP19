@@ -1,5 +1,7 @@
 package com.unpri.charactermanager.view;
 
+import java.util.List;
+
 import com.unpri.charactermanager.model.Character;
 import com.unpri.charactermanager.model.CharacterManager;
 import com.unpri.charactermanager.model.CharacterType;
@@ -19,6 +21,10 @@ import javafx.scene.layout.VBox;
 public class CharacterController {
 
     private static final String ALL_ROLES = "SEMUA";
+    private static final String BASE = "-fx-background-radius: 6; -fx-padding: 8 12;";
+    private static final String CARD_NORMAL   = "-fx-background-color: #dfe6e9; " + BASE;
+    private static final String CARD_HOVER    = "-fx-background-color: #b2bec3; " + BASE;
+    private static final String CARD_SELECTED = "-fx-background-color: #6c5ce7; -fx-text-fill: white; " + BASE;
 
     @FXML private Label countLabel;
     @FXML private ComboBox<String> filterCombo;
@@ -34,6 +40,7 @@ public class CharacterController {
     @FXML private Label avgLevelLabel;
 
     private CharacterManager manager;
+    private Label selectedCard;
 
     @FXML
     private void initialize() {
@@ -147,18 +154,31 @@ public class CharacterController {
         return null;
     }
 
+    private List<Character> visibleCharacters() {
+        String choice = filterCombo.getValue();
+        if (choice == null || ALL_ROLES.equals(choice)) {
+            return manager.getAllCharacters();
+        }
+        return manager.findByType(CharacterType.valueOf(choice));
+    }
+
     private void refreshList() {
         if (manager == null) return;
 
         cardsBox.getChildren().clear();
-        for (Character c : manager.getAllCharacters()) {
+        selectedCard = null;
+
+        List<Character> visible = visibleCharacters();
+        for (Character c : visible) {
             cardsBox.getChildren().add(createCard(c));
         }
 
         int total = manager.getTotalCharacters();
         double avgLevel = manager.getAverageLevel();
 
-        countLabel.setText(total + " karakter");
+        countLabel.setText(visible.size() == total
+                ? total + " karakter"
+                : visible.size() + " dari " + total + " karakter");
         statusLabel.setText("Total: " + total + " karakter  |  Siap");
         if (avgLevelLabel != null) {
             avgLevelLabel.setText(String.format("Rata-rata Level: %.1f", avgLevel));
@@ -172,8 +192,30 @@ public class CharacterController {
                     + " | ATK:" + c.getAttackPower();
         Label card = new Label(info);
         card.setMaxWidth(Double.MAX_VALUE);
-        card.setStyle("-fx-background-color: #dfe6e9; -fx-background-radius: 6; -fx-padding: 8 12;");
+        card.setStyle(CARD_NORMAL);
+
+        card.setOnMouseEntered(e -> {
+            if (card != selectedCard) card.setStyle(CARD_HOVER);
+        });
+        card.setOnMouseExited(e -> {
+            if (card != selectedCard) card.setStyle(CARD_NORMAL);
+        });
+        card.setOnMouseClicked(e -> selectCard(card, c));
         return card;
+    }
+
+    private void selectCard(Label card, Character c) {
+        if (selectedCard != null) {
+            selectedCard.setStyle(CARD_NORMAL);
+        }
+        if (selectedCard == card) {
+            selectedCard = null;
+            statusLabel.setText("Total: " + manager.getTotalCharacters() + " karakter  |  Siap");
+            return;
+        }
+        selectedCard = card;
+        card.setStyle(CARD_SELECTED);
+        statusLabel.setText("Dipilih: " + c.getName() + " | " + c.getType() + " | Lv." + c.getLevel());
     }
 
     private void showError(String text, Control source) {

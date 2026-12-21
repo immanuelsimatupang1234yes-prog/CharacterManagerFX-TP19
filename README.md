@@ -6,11 +6,11 @@
 
 | 1. Counter Nama Aktif | 2. Efek Hover Kartu |
 | :---: | :---: |
-| [assets/tp19-1-counter.png] | [assets/tp19-2-hover.png] |
+| [Screnshoot/tp19-1-counter.png] | [Screnshoot/tp19-2-hover.png] |
 
 | 3. Kartu Terpilih & Detail Status | 4. Filter Role Aktif (`n dari total`) |
 | :---: | :---: |
-| [assets/tp19-3-selected.png] | [assets/tp19-4-filter.png] |
+| [Screnshoot/tp19-3-selected.png] | [Screnshoot/tp19-4-filter.png] |
 
 ### Fitur Buatan Sendiri (Mini-Challenge #3) — Pesan Daftar Kosong & Tooltip Kartu
 

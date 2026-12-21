@@ -14,8 +14,10 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseButton;
 import javafx.scene.layout.VBox;
 
 public class CharacterController {
@@ -41,6 +43,7 @@ public class CharacterController {
 
     private CharacterManager manager;
     private Label selectedCard;
+    private Character selectedCharacter;
 
     @FXML
     private void initialize() {
@@ -135,7 +138,13 @@ public class CharacterController {
 
     @FXML
     private void handleDelete() {
-        // Akan dilengkapi pada Commit #6 (Mini-Challenge)
+        if (manager == null || selectedCharacter == null) {
+            return;
+        }
+        String deletedName = selectedCharacter.getName();
+        manager.removeCharacter(deletedName);
+        showSuccess("Dihapus: " + deletedName);
+        refreshList();
     }
 
     private void resetForm() {
@@ -167,10 +176,18 @@ public class CharacterController {
 
         cardsBox.getChildren().clear();
         selectedCard = null;
+        selectedCharacter = null;
+        deleteButton.setDisable(true);
 
         List<Character> visible = visibleCharacters();
-        for (Character c : visible) {
-            cardsBox.getChildren().add(createCard(c));
+        if (visible.isEmpty()) {
+            Label emptyLabel = new Label("Belum ada karakter");
+            emptyLabel.setStyle("-fx-text-fill: #636e72; -fx-padding: 12;");
+            cardsBox.getChildren().add(emptyLabel);
+        } else {
+            for (Character c : visible) {
+                cardsBox.getChildren().add(createCard(c));
+            }
         }
 
         int total = manager.getTotalCharacters();
@@ -194,13 +211,31 @@ public class CharacterController {
         card.setMaxWidth(Double.MAX_VALUE);
         card.setStyle(CARD_NORMAL);
 
+        card.setTooltip(new Tooltip(
+                c.getName() + " (" + c.getType() + " Lv." + c.getLevel()
+                + ")\nHP: " + c.getHitPoints() + " | ATK: " + c.getAttackPower()));
+
         card.setOnMouseEntered(e -> {
             if (card != selectedCard) card.setStyle(CARD_HOVER);
         });
         card.setOnMouseExited(e -> {
             if (card != selectedCard) card.setStyle(CARD_NORMAL);
         });
-        card.setOnMouseClicked(e -> selectCard(card, c));
+        card.setOnMouseClicked(e -> {
+            if (e.getButton() == MouseButton.PRIMARY && e.getClickCount() == 2) {
+                if (card != selectedCard) {
+                    selectCard(card, c);
+                }
+                nameField.setText(c.getName());
+                nameField.requestFocus();
+                nameField.positionCaret(c.getName().length());
+                e.consume();
+            } else if (e.getButton() == MouseButton.PRIMARY && e.getClickCount() == 1) {
+                selectCard(card, c);
+                e.consume();
+            }
+        });
+
         return card;
     }
 
@@ -210,11 +245,15 @@ public class CharacterController {
         }
         if (selectedCard == card) {
             selectedCard = null;
+            selectedCharacter = null;
+            deleteButton.setDisable(true);
             statusLabel.setText("Total: " + manager.getTotalCharacters() + " karakter  |  Siap");
             return;
         }
         selectedCard = card;
+        selectedCharacter = c;
         card.setStyle(CARD_SELECTED);
+        deleteButton.setDisable(false);
         statusLabel.setText("Dipilih: " + c.getName() + " | " + c.getType() + " | Lv." + c.getLevel());
     }
 

@@ -1,64 +1,80 @@
-# Character Manager FX v0.7 — Kelompok Character-Manager-fx--kelompok4
+## TP19 - Character Manager Sprint #8 (v0.8: Event Handling)
 
-Migrasi Character Manager dari Swing (v0.6) ke JavaFX + FXML (v0.7).
-Mata Kuliah Java Visual (SIH-6406) · UNPRI Prodi Sistem Informasi.
+> **Catatan Repository:** Fondasi **Character Manager v0.7** berasal dari repositori UTS kelompok (`character-manager-fx-kelompok-8`). Tugas individu **TP19 (Sprint #8)** dikerjakan pada repositori baru terpisah **`CharacterManagerFX-TP19`** (branch **`main`**) agar riwayat `v0.7` pada repositori sebelumnya tetap utuh.
 
-## Anggota dan Peran
-| Nama | NIM | Peran | Username GitHub | Branch |
-|------|-----|-------|-----------------|--------|
-| Marshall Aria Bima Ginting | 253303621253 | Model Manager      | marshallginting | feature/model |
-| Yusup Aritonang | 253303621294 | View Manager       | yusupsimaremare | feature/view |
-| Imanuel Christ P Simatupang | 253303621276 | Controller Manager | immanuelsimatupang1234yes-prog | feature/controller |
+### Tangkapan Layar Interaksi
 
-## Teknologi
-Java 17 · JavaFX 21 · Maven · Scene Builder · VS Code
+| 1. Counter Nama Aktif | 2. Efek Hover Kartu |
+| :---: | :---: |
+| <img src="Screnshoot/tp19-1-counter.png" alt="Counter nama aktif" width="420"> | <img src="Screnshoot/tp19-2-hover.png" alt="Efek hover kartu" width="420"> |
 
-## Cara Menjalankan
-    git clone [url-repo]
-    cd [nama-repo]
-    mvn javafx:run
+| 3. Kartu Terpilih & Detail Status | 4. Filter Role Aktif (`n dari total`) |
+| :---: | :---: |
+| <img src="Screnshoot/tp19-3-selected.png" alt="Kartu terpilih" width="420"> | <img src="Screnshoot/tp19-4-filter.png" alt="Filter role aktif" width="420"> |
 
-## Struktur Project
-    src/main/java/com/unpri/charactermanager/
-      CharacterManagerApp.java
-      model/       (Model Manager)
-      view/        (CharacterController — Controller Manager)
-    src/main/resources/com/unpri/charactermanager/view/
-      CharacterView.fxml   (View Manager)
+### Fitur Buatan Sendiri (Mini-Challenge #3) - Pesan Daftar Kosong & Tooltip Kartu
 
-## Alur MVC (tombol Simpan)
-View (klik Simpan) -> Controller.handleSave() -> Model.addCharacter()
--> Controller.refreshList() -> View (kartu dan bar status diperbarui)
+1. **Pesan Daftar Kosong:** Ketika hasil daftar yang ditampilkan kosong (baik belum ada data maupun filter role belum memiliki karakter, misalnya `HEALER`), `refreshList()` menampilkan label `"Belum ada karakter"` di dalam `cardsBox`.
+   - **Event/Mekanisme:** Tidak membuat event baru; pembaruan dipicu dari alur event yang sudah ada (`handleFilter()`, `handleSave()`, `handleDelete()`, serta pemanggilan awal `setManager()`) melalui `refreshList()`.
+   - **Lapisan MVC:** Pemeriksaan kekosongan daftar (`visible.isEmpty()`) dan pembuatan `Label("Belum ada karakter")` berada di **Controller/View**, sementara data sumbernya tetap diambil dari **Model** (`getAllCharacters()` atau `findByType()`).
+2. **Tooltip Detail Kartu:** Saat pointer diarahkan ke kartu karakter, `Tooltip` bawaan JavaFX menampilkan ringkasan nama, role, level, HP, dan ATK.
+   - **Event/Mekanisme:** Diatur melalui `card.setTooltip(new Tooltip(...))` pada method `createCard(Character c)` (ditangani otomatis oleh JavaFX saat pointer *hover*).
+   - **Lapisan MVC:** Pemasangan `Tooltip` berada di **Controller/View**, sedangkan angka HP dan ATK tetap berasal dari objek `Character` di **Model**.
 
-## Screenshot
-![Aplikasi kosong](docs/01-kosong.png)
-![Aplikasi berisi data](docs/02-data.png)
-![Pesan error validasi](docs/03-error.png)
-![Scene Builder](docs/04-scene-builder.png)
+### Peta Handler Aplikasi v0.8
 
-## Bukti Model Bersih
-Perintah: grep -rn "javafx\|javax.swing" src/main/java/com/unpri/charactermanager/model
-Hasil: (kosong)
+| Event / Listener | Node | Cara Mendaftar | Method / Tujuan |
+| :--- | :--- | :--- | :--- |
+| `ActionEvent` | `saveButton` | FXML (`onAction="#handleSave"`) | `handleSave()` |
+| `ActionEvent` | `nameField` | FXML (`onAction="#handleSave"`) | `handleSave()` |
+| `ActionEvent` | Tombol `Reset` | FXML (`onAction="#handleReset"`) | `handleReset()` |
+| `ActionEvent` | `deleteButton` | FXML (`onAction="#handleDelete"`) | `handleDelete()` |
+| `ActionEvent` | `filterCombo` | FXML (`onAction="#handleFilter"`) | `handleFilter()` |
+| `KeyEvent` (`KEY_PRESSED`) | `nameField` | FXML (`onKeyPressed="#handleNameKey"`) | `handleNameKey(KeyEvent)` |
+| `ChangeListener<String>` | `nameField.textProperty()` | Kode (`addListener(...)`) | `onNameChanged(String)` |
+| `MouseEvent` (`MOUSE_ENTERED`) | Setiap `Label` kartu | Kode (`setOnMouseEntered(...)`) | Ubah gaya ke `CARD_HOVER` (jika bukan `selectedCard`) |
+| `MouseEvent` (`MOUSE_EXITED`) | Setiap `Label` kartu | Kode (`setOnMouseExited(...)`) | Kembalikan ke `CARD_NORMAL` (jika bukan `selectedCard`) |
+| `MouseEvent` (`MOUSE_CLICKED`) | Setiap `Label` kartu | Kode (`setOnMouseClicked(...)`) | Klik tunggal: `selectCard()`; klik ganda kiri: salin nama ke `nameField` & fokus |
 
-## Tabel Uji
-| No | Input | Hasil diharapkan | Hasil nyata | Lapisan yang menangkap |
-|----|-------|------------------|-------------|------------------------|
-| 1  | Nama kosong   | Pesan "Nama wajib diisi" | [isi] | Model / Controller |
-| 2  | Level 0       | Pesan level tidak valid  | [isi] | [isi] |
-| ...| ...           | ...                      | ...   | ...   |
-| 10 | [kasus sendiri] | [isi]                  | [isi] | [isi] |
+### Matriks Uji Event v0.8 (17 Kasus)
 
-## Kolaborasi Git
-- Merge strategy: [Squash and merge / Merge commit]
-- Pull Request yang sudah merged:
-  - [PR #1 judul](url)
-  - [PR #2 judul](url)
-  - [PR #3 judul](url)
+| # | Aksi | Hasil yang Diharapkan | Hasil Nyata | Konsep Event yang Diuji |
+| :---: | :--- | :--- | :--- | :--- |
+| 1 | Arahkan pointer ke kartu, lalu keluarkan | Warna abu gelap saat di atas kartu (plus Tooltip HP & ATK), kembali normal saat keluar | Sesuai | `MouseEvent` `ENTERED` / `EXITED` & `Tooltip` |
+| 2 | Klik kartu `Arjuna` | Kartu ungu, tombol Hapus aktif, status `"Dipilih: Arjuna \| WARRIOR \| Lv. ..."` | Sesuai | `MouseEvent` `CLICKED` |
+| 3 | Saat `Arjuna` terpilih, klik `Merlin` | `Arjuna` normal, `Merlin` ungu, status memuat `Merlin` | Sesuai | State `selectedCard` |
+| 4 | Klik kartu terpilih sekali lagi | Pilihan batal, tombol Hapus nonaktif, status `"Total: X karakter \| Siap"` | Sesuai | Toggle pilihan |
+| 5 | Hover di atas kartu yang terpilih | Warna tetap ungu (tidak tertimpa hover) | Sesuai | Guard `card != selectedCard` |
+| 6 | Ketik `"Gan"` di kolom nama | Counter `"3/20"`, tombol Simpan aktif | Sesuai | `ChangeListener` |
+| 7 | Hapus semua teks nama | Counter `"0/20"`, tombol Simpan nonaktif | Sesuai | `ChangeListener` |
+| 8 | Isi `"Al"`, Simpan (error), lalu ketik satu huruf | Pesan dan border error hilang saat mengetik | Sesuai | Listener + `clearMessage()` |
+| 9 | Isi form sebagian, tekan `Esc` | Nama kosong, role awal, level 1, counter `0/20`, pesan hilang | Sesuai | `KeyEvent` `KEY_PRESSED` |
+| 10 | Nama kosong, tekan `Enter` di kolom nama | Muncul `"Nama wajib diisi"` meski tombol Simpan nonaktif | Sesuai | Validasi tetap di Controller |
+| 11 | Pilih filter `MAGE` | Hanya `MAGE` tampil; header `"1 dari 3 karakter"`; status total tetap `3` | Sesuai | `ActionEvent` + `findByType()` |
+| 12 | Filter `MAGE` aktif, simpan `"Gandalf"` role `WARRIOR` | Tersimpan, tidak tampil; header `"1 dari 4 karakter"` | Sesuai | `refreshList()` menghormati filter |
+| 13 | Kembalikan filter ke `SEMUA` | Semua kartu termasuk `Gandalf` tampil | Sesuai | `visibleCharacters()` |
+| 14 | *(Tambahan)* Klik ganda tombol kiri pada kartu `Merlin` | Nama `"Merlin"` tersalin ke `nameField`, fokus pindah ke akhir teks, kartu tetap ungu | Sesuai | `MouseEvent` `getClickCount() == 2` |
+| 15 | *(Tambahan)* Pilih satu kartu lalu klik tombol `Hapus` | Kartu terhapus via `removeCharacter()`, muncul `"Dihapus: <Nama>"`, total & rata-rata level turun | Sesuai | `ActionEvent` + Model `removeCharacter()` |
+| 16 | *(Tambahan)* Pilih filter role kosong (mis. `HEALER`) | Area daftar menampilkan `"Belum ada karakter"` dan header `"0 dari X karakter"` | Sesuai | Mini-Challenge #3 (`visible.isEmpty()`) |
+| 17 | *(Tambahan)* Tidak ada kartu terpilih (atau batal pilih) | Tombol `Hapus` nonaktif (`disable = true`) | Sesuai | Sinkronisasi state seleksi |
 
-## Pembagian Kerja (jika kelompok 2 orang, tulis perangkapan peran)
-[uraian singkat]
+### Ringkasan Regresi v0.7 (10 Kasus Validasi & Model)
 
-## Analisis Individu (Google Docs, Bagian E di AP22)
-- [Nama 1]: [link]
-- [Nama 2]: [link]
-- [Nama 3]: [link]
+Package `model` (`Character.java`, `CharacterType.java`, `CharacterManager.java`) tidak diubah pada v0.8 (`diff` terhadap v0.7 kosong).
+
+| # | Kasus Uji Regresi v0.7 | Hasil yang Diharapkan | Status |
+| :---: | :--- | :--- | :---: |
+| 1 | Nama kosong lalu tekan `Enter` | `"Nama wajib diisi"` | Lulus |
+| 2 | Nama terlalu pendek (mis. `"Al"`) | `"Nama harus 3-20 karakter"` | Lulus |
+| 3 | Nama lebih dari 20 karakter | `"Nama harus 3-20 karakter"` | Lulus |
+| 4 | Nama berisi angka/simbol (mis. `"Arjuna1"`) | `"Nama hanya huruf dan spasi"` | Lulus |
+| 5 | Nama duplikat beda huruf kapital (mis. `"arjuna"`) | `"Nama sudah dipakai"` | Lulus |
+| 6 | Level diisi bukan angka (mis. `"abc"`) | `"Level harus berupa angka"` | Lulus |
+| 7 | Level di luar rentang 1-99 (mis. `0` atau `100`) | Ditolak Model (`IllegalArgumentException`) | Lulus |
+| 8 | Role `MAGE` dengan level > 60 (mis. `65`) | Ditolak Model (`IllegalArgumentException`) | Lulus |
+| 9 | Tambah karakter ke-16 (batas maks. 15) | `"Daftar penuh (maksimal 15 karakter)"` | Lulus |
+| 10 | Input valid (mis. `Arjuna`, `WARRIOR`, `5`) | `"Tersimpan: Arjuna"`, kartu tampil, rata-rata level diperbarui | Lulus |
+
+### Analisis Event Handling (Bagian D)
+
+- [Dokumen Analisis Event Handling - Google Docs](https://docs.google.com/document/d/1BhlYOZ-7DHG2QF_BQQjm14vNWD3XVEqrITFPwu0Pau8/edit?usp=sharing)
